@@ -188,7 +188,9 @@ def get_args(*, evaluation=False):
         parser.add_argument(spec.pop("name"), **spec)
     parser.add_argument("--sim_device", choices=["cuda:0", "cpu"], default="cuda:0")
     parser.add_argument("--graphics_device_id", type=int, default=0)
-    parser.add_argument("--export", action="store_true", help="Export policies during play")
+    if evaluation:
+        parser.add_argument("--export", action=argparse.BooleanOptionalAction, default=True,
+                            help="Export TorchScript and ONNX policies during play")
     args = parser.parse_args()
     if args.num_envs is not None and args.num_envs < 1:
         parser.error("--num_envs must be positive")

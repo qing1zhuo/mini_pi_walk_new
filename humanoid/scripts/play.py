@@ -37,6 +37,25 @@ COMMANDS = (
 )
 
 
+def create_follow_camera(stage):
+    """Match Gym FOLLOW_POSITION with a fixed world-space offset and rotation."""
+    from pxr import Gf, UsdGeom
+
+    camera = UsdGeom.Camera.Define(stage, "/World/PlayCamera")
+    translation = camera.AddTranslateOp()
+    # USD camera axes (right, up, back) expressed in Gym (+X forward, +Z up).
+    basis = Gf.Matrix3d(0, -1, 0, 0, 0, 1, -1, 0, 0)
+    rotation = Gf.Rotation(Gf.Vec3d(-0.3, 0.2, 1).GetNormalized(), 135)
+    orientation = (basis * Gf.Matrix3d(rotation)).ExtractRotation().GetQuat()
+    camera.AddOrientOp(UsdGeom.XformOp.PrecisionDouble).Set(orientation)
+    offset = Gf.Vec3d(1, -1, 0.5)
+
+    def follow(position):
+        translation.Set(Gf.Vec3d(*position) + offset)
+
+    return str(camera.GetPath()), follow
+
+
 def play(args):
     env_cfg, train_cfg = task_registry.get_cfgs(name=args.task)
     env_cfg.env.num_envs = min(env_cfg.env.num_envs, 64)
@@ -86,8 +105,8 @@ def play(args):
     if args.record_video:
         import cv2
         import omni.replicator.core as rep
-        x, y, z = env.env_origins[0].tolist()
-        camera = rep.create.camera(position=(x + 1., y - 1., z + .85), look_at=(x, y, z + .35))
+        camera, follow = create_follow_camera(env.scene.stage)
+        follow(env.root_states[0, :3].tolist())
         product = rep.create.render_product(camera, (720, 480))
         rgb = rep.AnnotatorRegistry.get_annotator("rgb")
         rgb.attach(product)
@@ -164,6 +183,7 @@ def play(args):
                                 terms[env_id] = {key: float(values[position])
                                                  for key, values in env.eval_episode_rewards.items()}
                     if video is not None and active[0] and not dones[0]:
+                        follow(env.root_states[0, :3].tolist())
                         env.world.render()
                         image = rgb.get_data()
                         video.write(cv2.cvtColor(image, cv2.COLOR_RGBA2BGR))

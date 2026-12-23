@@ -232,7 +232,6 @@ def create_video_writer(model, output_path, cfg):
         str(output_path), cv2.VideoWriter_fourcc(*"mp4v"), 1.0 / cfg.policy_dt, (width, height)
     )
     if not writer.isOpened():
-        renderer.close()
         raise RuntimeError(f"Cannot open video output: {output_path}")
     camera = mujoco.MjvCamera()
     camera.type = mujoco.mjtCamera.mjCAMERA_TRACKING
@@ -245,6 +244,9 @@ def create_video_writer(model, output_path, cfg):
 
 def evaluate_case(policy, cfg, case, trajectory_writer, headless, record_video, video_dir):
     case_name, command_vx, command_vy, target_heading = case
+    if not hasattr(mujoco.mjtEnableBit, "mjENBL_SENSORNOISE"):
+        raise RuntimeError("The original sensor noise model requires MuJoCo 2.3.6. "
+                           "Use the separate Python 3.10 sim2sim environment.")
     model = mujoco.MjModel.from_xml_path(cfg.mujoco_model_path)
     model.opt.timestep = cfg.dt
     data = mujoco.MjData(model)
@@ -324,7 +326,8 @@ def evaluate_case(policy, cfg, case, trajectory_writer, headless, record_video, 
         if video is not None:
             _, renderer, writer, _ = video
             writer.release()
-            renderer.close()
+            # MuJoCo 2.3.6 releases the rendering context when the renderer is dropped.
+            del renderer, video
 
     timeout = int(steps == max_steps and not reason)
     divisor = max(steps, 1)
