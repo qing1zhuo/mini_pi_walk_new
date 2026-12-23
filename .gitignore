@@ -1,0 +1,44 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Training and experiment runtime outputs
+wandb/
+*.pth
+*.ckpt
+*.engine
+*.trt
+
+model_1000.pt
+model_2000.pt
+model_3000.pt
+model_4000.pt
+model_6000.pt
+model_7000.pt
+model_8000.pt
+model_9000.pt
+
+# Evaluation media and local editor files
+
+.vscode/
+.idea/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+resources/robots/*/usd/
+logs/isaac_test/
+logs/lab_test/
+
+.deps/
+logs/linux_test/
+
+# Keep local experiment history out of the source repository
+/logs/
+/experiment_analysis/
+/video.mp4
