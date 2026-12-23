@@ -37,5 +37,5 @@ setup(
     description="Pi PPO training in NVIDIA Isaac Lab",
     packages=find_namespace_packages(include=["humanoid", "humanoid.*"]),
     python_requires=">=3.12",
-    install_requires=["isaaclab==17.0.2", "isaacsim==6.1.0.0", "wandb==0.27.2", "tensorboard==2.21.0", "tqdm==4.67.1", "click==8.4.2", "onnx==1.21.0"],
+    install_requires=["isaaclab==17.0.2", "isaacsim==6.1.0.0", "wandb==0.27.2", "tensorboard==2.21.0", "tqdm==4.67.1", "click==8.4.2", "onnx==1.21.0", "opencv-python-headless"],
 )

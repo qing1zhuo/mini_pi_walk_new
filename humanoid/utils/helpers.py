@@ -6,7 +6,7 @@ import random
 
 import argparse
 
-from humanoid import LEGGED_GYM_ENVS_DIR,LEGGED_GYM_ROOT_DIR
+from humanoid import LEGGED_GYM_ENVS_DIR,LEGGED_GYM_ROOT_DIR, video_parser
 
 def class_to_dict(obj)->dict:
     # 如果对象中没有字典，直接返回
@@ -112,7 +112,7 @@ def update_cfg_from_args(env_cfg,train_cfg,args):
     
     return env_cfg,train_cfg
 
-def get_args():
+def get_args(*, evaluation=False):
     custom_parameters = [
         {
             "name": "--task",
@@ -182,13 +182,13 @@ def get_args():
         },
     ]
 
-    parser = argparse.ArgumentParser(description="Pi PPO on Isaac Lab")
+    parser = argparse.ArgumentParser(description="Pi PPO on Isaac Lab", allow_abbrev=False,
+                                     parents=[video_parser()] if evaluation else [])
     for spec in custom_parameters:
         parser.add_argument(spec.pop("name"), **spec)
     parser.add_argument("--sim_device", choices=["cuda:0", "cpu"], default="cuda:0")
     parser.add_argument("--graphics_device_id", type=int, default=0)
     parser.add_argument("--export", action="store_true", help="Export policies during play")
-    parser.add_argument("--record-video", action="store_true", help="Capture evaluation video")
     args = parser.parse_args()
     if args.num_envs is not None and args.num_envs < 1:
         parser.error("--num_envs must be positive")

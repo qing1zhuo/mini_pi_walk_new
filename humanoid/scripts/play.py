@@ -3,10 +3,11 @@ import os
 from datetime import datetime
 from statistics import mean
 
-from humanoid import start_simulation
+from humanoid import start_simulation, video_parser
 
 if __name__ == "__main__":
-    app = start_simulation()
+    video_args, _ = video_parser().parse_known_args()
+    app = start_simulation(enable_cameras=video_args.record_video)
 
 from humanoid.utils.math import quat_rotate_inverse
 import numpy as np
@@ -220,7 +221,7 @@ def play(args):
 
 if __name__ == "__main__":
     try:
-        play(get_args())
+        play(get_args(evaluation=True))
     except Exception:
         import traceback
         traceback.print_exc()

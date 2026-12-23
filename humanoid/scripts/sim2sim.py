@@ -2,18 +2,23 @@ import argparse
 import csv
 import json
 import math
+import os
+import sys
 import time
 from collections import deque
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
+if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+    os.environ.setdefault("MUJOCO_GL", "egl")
+
 import mujoco
 import numpy as np
 import torch
 from tqdm import tqdm
 
-from humanoid import LEGGED_GYM_ROOT_DIR
+from humanoid import LEGGED_GYM_ROOT_DIR, video_parser
 
 
 # x/y are body-frame velocity commands; heading is a world-frame target angle.
@@ -220,7 +225,7 @@ def create_video_writer(model, output_path, cfg):
     try:
         import cv2
     except ImportError as exc:
-        raise RuntimeError("--record-video requires opencv-python.") from exc
+        raise RuntimeError("Video recording requires OpenCV. Install opencv-python-headless or use --no-record-video.") from exc
     width, height = 640, 480
     renderer = mujoco.Renderer(model, height=height, width=width)
     writer = cv2.VideoWriter(
@@ -470,7 +475,7 @@ def parse_args():
         Path(LEGGED_GYM_ROOT_DIR)
         / "resources/robots/pi_12dof_release_v1/mjcf/pi_12dof_release_v1.xml"
     )
-    parser = argparse.ArgumentParser(description="Evaluate an exported policy in MuJoCo.")
+    parser = argparse.ArgumentParser(description="Evaluate an exported policy in MuJoCo.", parents=[video_parser()])
     parser.add_argument("--load_model", default=str(default_policy), help="TorchScript policy path.")
     parser.add_argument(
         "--run_dir",
@@ -485,7 +490,6 @@ def parse_args():
         help="Cases to run; omit to run all play.py command cases.",
     )
     parser.add_argument("--headless", action="store_true", help="Run without a GLFW viewer.")
-    parser.add_argument("--record-video", action="store_true", help="Save one MP4 per command case.")
     return parser.parse_args()
 
 

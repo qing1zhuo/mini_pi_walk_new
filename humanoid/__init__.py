@@ -1,3 +1,4 @@
+import argparse
 import os
 # 获取当前文件的绝对真实路径，再向上取两级目录，作为项目根目录
 # __file__：当前 Python 文件的路径
@@ -12,11 +13,19 @@ LEGGED_GYM_ENVS_DIR = os.path.join(
     LEGGED_GYM_ROOT_DIR, 'humanoid', 'envs'
 )
 
-def start_simulation():
+
+def video_parser():
+    """Read the same recording option before Kit starts and during evaluation."""
+    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    parser.add_argument("--record-video", action=argparse.BooleanOptionalAction,
+                        default=True, help="Save one MP4 per evaluation case")
+    return parser
+
+
+def start_simulation(*, enable_cameras=False):
     """Start Isaac Sim through Arena's Isaac Lab before importing Torch."""
-    import sys
     from isaaclab.app import AppLauncher
 
     os.environ.setdefault("WANDB_MODE", "disabled")
-    launcher = AppLauncher(headless=True, enable_cameras="--record-video" in sys.argv)
+    launcher = AppLauncher(headless=True, enable_cameras=enable_cameras)
     return launcher.app
